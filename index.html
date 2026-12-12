@@ -195,7 +195,7 @@ dl{margin:0;display:grid;gap:2px;font-size:14px}dl div{display:flex;justify-cont
 <aside class="side" id="side"></aside>
 <main id="main"><p class="load">Cargando equipos…</p></main>
 </div>
-<button class="fab" id="fab" data-a="nueva" aria-label="Nuevo equipo">+</button>
+<button class="fabdel" id="fabdel" data-a="selmode" aria-label="Seleccionar equipos para dar de baja o eliminar" title="Dar de baja / eliminar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="fab" id="fab" data-a="nueva" aria-label="Nuevo equipo">+</button>
 
 <style>
 .back{color:var(--mute);text-decoration:none;font-size:15px;width:100%;min-height:32px;display:inline-block}
@@ -307,6 +307,14 @@ button.li{font:inherit;width:100%;text-align:left;justify-content:flex-start;whi
 @media(max-width:700px){.dvc{grid-template-columns:1fr}.dvl{border-right:0;border-bottom:4px solid #f5b800;padding:22px 16px}.dvr{padding:20px 16px}.dvr p{font-size:15px}.dvbtn{justify-self:stretch;text-align:center}}
 @media(prefers-reduced-motion:reduce){.dvs li.now i{animation:none}}
 .gh[data-a=baja]{background:var(--badd)!important;border-color:var(--badd)!important;color:#fff!important;font-weight:600}.gh[data-a=baja]:hover{filter:brightness(1.1)}
+.fabdel{position:fixed;right:calc(max(3vw,18px) + 6px);bottom:calc(max(24px,env(safe-area-inset-bottom)) + 74px);width:48px;height:48px;border-radius:50%;background:var(--badd);border:3px solid light-dark(#fff,#0a1424);color:#fff;padding:0;z-index:6;display:grid;place-items:center;transition:transform .2s}
+.fabdel svg{width:22px;height:22px}.fabdel:hover{transform:scale(1.08)}.fabdel[hidden]{display:none}.fabdel.on{outline:3px solid #f5b800;outline-offset:2px}
+.mc.selq{cursor:pointer;position:relative}.mc.selq>*{pointer-events:none}.mc.selq .selck{pointer-events:auto}.mc.seldis{opacity:.45;position:relative}.mc.selq .pill,.mc.seldis .pill{transform:translateX(38px)}
+.selck{position:absolute;top:10px;left:10px;z-index:4;width:30px;height:30px;border-radius:8px;border:2px solid #fff;background:rgba(10,20,36,.55);display:grid;place-items:center;color:#fff;font-weight:700}
+.selck svg{width:20px;height:20px;opacity:0}.mc.selon{outline:3px solid var(--badd);outline-offset:-1px}.mc.selon .selck{background:var(--badd);border-color:var(--badd)}.mc.selon .selck svg{opacity:1}
+.selbar{position:sticky;top:76px;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:light-dark(#fff,#0b1424);border:2px solid var(--badd)}
+.selbar span{flex:1;min-width:200px}.selbar small{display:block;color:var(--mute);font-size:13px}.selbar [aria-disabled=true]{opacity:.5}
+.sellist{list-style:none;margin:6px 0 8px;padding:8px 12px;border-radius:10px;background:light-dark(#f2f4f8,rgba(255,255,255,.06));text-align:left;max-height:180px;overflow:auto;font-size:14px}.sellist li{padding:2px 0}
 .tstbtn{min-height:34px;padding:6px 12px;font-size:13px;border-style:dashed!important;border-color:#f5b800!important}
 .dlg{position:relative;animation:dlS .35s .78s}.dlg img{height:46px;width:auto;display:block}
 .dl1{position:absolute;left:0;top:0;clip-path:inset(0 52% 0 0);animation:dlL .8s cubic-bezier(.3,1.3,.5,1) both}.dl2{clip-path:inset(0 0 0 48%);animation:dlR .8s cubic-bezier(.3,1.3,.5,1) both}
@@ -434,7 +442,7 @@ function render(){
   const[r,arg]=ruta();
   document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.r===(r==='equipo'?'panel':r));a.hidden=cliVista()?!['devolver','entrar'].includes(a.dataset.r):['devolver','flujo'].includes(a.dataset.r);if(a.dataset.r==='entrar')a.textContent=rol==='encargado'?'Cuenta':'Encargado'});
   $('#app').classList.toggle('solo',r!=='panel');$('#app').classList.toggle('ancho',r==='registro');
-  $('#fab').hidden=r!=='panel';
+  $('#fab').hidden=r!=='panel';{const fd=$('#fabdel');if(fd){fd.hidden=r!=='panel';fd.classList.toggle('on',!!S.sel)}}if(r!=='panel')S.sel=null;
   if(r==='panel'&&rol!==null)rSide();
   const ae=document.activeElement;
   if(ae&&$('#main').contains(ae)&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'))return;
@@ -457,6 +465,7 @@ function rPanel(){
   if(all.some(m=>m.ejemplo&&!m.baja))h+='<p class="note">Las máquinas marcadas "ejemplo" son datos de prueba: puedes darlas de baja cuando quieras.</p>';
   if(!all.length)return h+`<div class="empty"><svg class="eg"><use href="#maq"/></svg><h2>Registra tu primer equipo</h2><p>Cada equipo tiene su propia ficha, con su código, los de sus 6 cables, sus fotos y sus datos.</p><button class="pri" data-a="nueva">Nuevo equipo</button></div>`;
   if(!ms.length)return h+'<p class="empty1">No hay máquinas con este filtro.</p>';
+  if(S.sel){const bj=S.filtro==='baja',n=S.sel.size;h+=`<div class="selbar" role="region" aria-label="Selección"><span><b>${n}</b> ${n===1?'equipo seleccionado':'equipos seleccionados'}<small>${bj?'Toca los equipos que quieres eliminar para siempre.':'Toca los equipos que quieres dar de baja. Los que están en uso no se pueden marcar.'}</small></span><button data-a="selcan">Cancelar</button><button class="dan" data-a="selgo" ${n?'':'aria-disabled="true"'}>${bj?'Eliminar':'Dar de baja'}${n?` (${n})`:''}</button></div>`}
   return h+'<div class="grid">'+ms.map(card).join('')+'</div>';
 }
 function plugs(m,e){const p=e.p;return (m.cables||[]).map(c=>{let s='ok';
@@ -476,17 +485,20 @@ function sDetalle(code){const m=S.maq[code];if(!m)return;const e=est(m),d=m.dato
   <h4 class="dsec">Cables</h4><ul class="dcab">${cab||'<li class="hint">Sin cables registrados.</li>'}</ul>
   <h4 class="dsec">Historial</h4><p class="hint" style="margin:0">${hist.length?`${pl(hist.length,'préstamo','préstamos')} · último a ${esc(hist[0].cliente)} el ${fF(hist[0].entrega)}`:'Todavía no se ha prestado.'}</p>
   <div class="shf"><button data-a="cerrar">Volver</button><button class="pri" data-a="dficha" data-c="${C}">Abrir ficha completa</button></div>`,'Detalles de '+m.nombre)}
+function puedeSel(m){return S.filtro==='baja'?!!m.baja:(!m.baja&&!activo(m.code))}
+async function borrarEquipo(m,nN){if(sb&&!S.local){let r=await sb.from('config').upsert({clave:'ultimo_n',valor:{n:nN}});if(r.error)throw r.error;r=await sb.from('prestamos').delete().eq('maquina',m.code);if(r.error)throw r.error;r=await sb.from('maquinas').delete().eq('code',m.code);if(r.error)throw r.error}S.ultN=nN;delete S.maq[m.code];for(const k of Object.keys(S.pre))if(S.pre[k].maquina===m.code)delete S.pre[k]}
 function card(m){
   const e=est(m),p=e.p,f=okUrl(m.foto)||okUrl(m.ref&&m.ref[m.code]&&m.ref[m.code].url),C=esc(m.code);let info='',a='';
   if(p){let v=fF(p.devolucion);if(e.k==='uso')v+=e.d===0?' · hoy':` · en ${pl(e.d,'día','días')}`;if(e.k==='prob'&&p.estado==='en_uso')v+=` · ${pl(-e.d,'día','días')} de atraso`;
     info=`<dl><div><dt>Cliente</dt><dd>${esc(p.cliente)}</dd></div><div><dt>Entregada</dt><dd>${fF(p.entrega)}</dd></div><div><dt>Devolución</dt><dd>${v}</dd></div>${p.estado==='en_uso'&&p.codigo?`<div><dt>Código</dt><dd class="mono">${esc(p.codigo)}</dd></div>`:''}</dl>`}
-  if(e.k==='ficha')a=`<a class="btn pri" href="#equipo-${C}">Completar ficha</a><button class="gh" data-a="baja" data-c="${C}">Dar de baja</button>`;
-  else if(e.k==='libre')a=`<button class="pri" data-a="prestar" data-c="${C}">Prestar</button><button data-a="etq" data-c="${C}">Etiquetas</button><button class="gh" data-a="baja" data-c="${C}">Dar de baja</button>`;
+  if(e.k==='ficha')a=`<a class="btn pri" href="#equipo-${C}">Completar ficha</a>`;
+  else if(e.k==='libre')a=`<button class="pri" data-a="prestar" data-c="${C}">Prestar</button><button data-a="etq" data-c="${C}">Etiquetas</button>`;
   else if(e.k==='rev')a=`<button class="pri" data-a="rev" data-p="${esc(p.id)}">Revisar y dar OK</button>`;
   else if(e.k==='prob'&&p.estado==='incidencia')a=`<button class="pri" data-a="rev" data-p="${esc(p.id)}">Ver incidencia</button>`;
   else if(e.k!=='baja')a=`${p&&p.codigo?`<button class="pri" data-a="vercod" data-p="${esc(p.id)}">Código</button>`:''}<button data-a="etq" data-c="${C}">Etiquetas</button>`;
   else a=`<button data-a="etq" data-c="${C}">Etiquetas</button><button class="trash" data-a="elim" data-c="${C}" aria-label="Eliminar ${C} ${esc(m.nombre)}" title="Eliminar equipo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
-  return `<article class="mc s-${e.c}"><a class="pic" href="#equipo-${C}" aria-label="Ficha de ${esc(m.nombre)}">${f?`<img src="${esc(f)}" alt="Foto de ${esc(m.nombre)}">`:'<svg aria-hidden="true"><use href="#maq"/></svg>'}<span class="pill">${e.t}</span></a><button class="mci" data-a="detalle" data-c="${C}" aria-label="Ver detalles de ${esc(m.nombre)}" title="Ver detalles"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.25" fill="currentColor"/></svg></button><div class="mb"><p class="code">${C}${m.ejemplo?' <span class="ejt">ejemplo</span>':''}</p><h3><a class="tl" href="#equipo-${C}">${esc(m.nombre)}</a></h3>${info}<div class="plugs" aria-label="Estado de los cables">${plugs(m,e)}</div><div class="acts">${a}</div></div></article>`;
+  const pu=S.sel?puedeSel(m):false;
+  return `<article class="mc s-${e.c}${S.sel?(pu?' selq':' seldis'):''}${S.sel&&S.sel.has(m.code)?' selon':''}"${S.sel&&pu?` data-a="seltog" data-c="${C}"`:''}>${S.sel?`<span class="selck" aria-hidden="true">${pu?'<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>':'—'}</span>`:''}<a class="pic" href="#equipo-${C}" aria-label="Ficha de ${esc(m.nombre)}">${f?`<img src="${esc(f)}" alt="Foto de ${esc(m.nombre)}">`:'<svg aria-hidden="true"><use href="#maq"/></svg>'}<span class="pill">${e.t}</span></a><button class="mci" data-a="detalle" data-c="${C}" aria-label="Ver detalles de ${esc(m.nombre)}" title="Ver detalles"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.25" fill="currentColor"/></svg></button><div class="mb"><p class="code">${C}${m.ejemplo?' <span class="ejt">ejemplo</span>':''}</p><h3><a class="tl" href="#equipo-${C}">${esc(m.nombre)}</a></h3>${info}<div class="plugs" aria-label="Estado de los cables">${plugs(m,e)}</div><div class="acts">${a}</div></div></article>`;
 }
 
 function capRows(){const fi=SS.kind==='ficha';return SS.items.map((it,i)=>{const f=it.foto&&okUrl(it.foto.url),fo=SS.foco===it.code,cab=fi&&it.code.includes('-'),dc=(cab&&S.dr&&S.dr.c[it.code])||{};
@@ -1046,7 +1058,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT')return;
   const a=b.dataset.a,c=b.dataset.c,pid=b.dataset.p,i=b.dataset.i;
   switch(a){
-  case 'fil':S.filtro=b.dataset.f;render();break;
+  case 'fil':S.filtro=b.dataset.f;if(S.sel)S.sel=new Set();render();break;
   case 'nueva':sNueva();break;
   case 'cerrar':if(CORREO&&CORREO.fijo&&$('#mfq'))break;cerrar();break;
   case 'mxadd':{const inp=$('#mxin'),er=$('#mxerr'),v=((inp&&inp.value)||'').trim().toLowerCase();if(!MAIL.test(v)){er.textContent='Escribe un correo válido.';inp.focus();break}
@@ -1064,6 +1076,15 @@ document.addEventListener('click',async e=>{
     if(sb&&!S.local){try{let r=await sb.from('config').upsert({clave:'ultimo_n',valor:{n:nN}});if(r.error)throw r.error;r=await sb.from('prestamos').delete().eq('maquina',m.code);if(r.error)throw r.error;r=await sb.from('maquinas').delete().eq('code',m.code);if(r.error)throw r.error}catch(x){b.disabled=false;if(er)er.textContent='No se pudo eliminar: '+((x&&x.message)||'intenta de nuevo');break}}
     S.ultN=nN;delete S.maq[m.code];for(const k of Object.keys(S.pre))if(S.pre[k].maquina===m.code)delete S.pre[k];const q=$('#elq');if(q)q.remove();if(location.hash==='#equipo-'+m.code)location.hash='panel';render();toast(`${m.code} ${m.nombre} eliminado`);break}
   case 'testdev':{const m=Object.values(S.maq).filter(x=>!x.baja).sort((a,b)=>(a.n||0)-(b.n||0))[0];const code=m?m.code:'M000';SS={kind:'reg',done:code,test:true,at:Date.now()};location.hash='devolver-'+code;break}
+  case 'selmode':{S.sel=S.sel?null:new Set();render();break}
+  case 'selcan':{S.sel=null;render();break}
+  case 'seltog':{if(!S.sel)break;if(e.target.closest('a,button:not([data-a=seltog])'))break;S.sel.has(c)?S.sel.delete(c):S.sel.add(c);render();break}
+  case 'selgo':{if(!S.sel||!S.sel.size){toast('Marca al menos un equipo');break}const bj=S.filtro==='baja',L=[...S.sel].map(k=>S.maq[k]).filter(Boolean);let q=$('#selq');if(q)q.remove();q=document.createElement('div');q.className='qov';q.id='selq';q.dataset.a='selno';q.innerHTML=`<div class="qbox" role="alertdialog" aria-modal="true" aria-labelledby="selt"><svg class="qic elic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><p id="selt">${bj?'¿Estás seguro de que quieres eliminar estos equipos?':'¿Estás seguro de que quieres dar de baja estos equipos?'}</p><ul class="sellist">${L.map(m=>`<li><span class="mono">${esc(m.code)}</span> · ${esc(m.nombre)}</li>`).join('')}</ul><small>${bj?'Se borran para siempre, junto con su historial de préstamos. Sus códigos no se vuelven a usar.':'Pasarán a "Dadas de baja". Su historial se mantiene.'}</small><p class="err" id="selerr" role="alert"></p><div class="shf" style="margin-top:14px"><button data-a="selno">Cancelar</button><button class="dan" data-a="selok">Aceptar</button></div></div>`;document.body.appendChild(q);q.querySelector('[data-a=selno]').focus();break}
+  case 'selno':{const q=$('#selq');if(b.id==='selq'&&e.target!==b)break;if(q)q.remove();break}
+  case 'selok':{if(!S.sel)break;const bj=S.filtro==='baja',L=[...S.sel].map(k=>S.maq[k]).filter(Boolean);b.disabled=true;const er=$('#selerr');let hechos=0;
+    try{if(bj){let nN=S.ultN||0;for(const m of L)nN=Math.max(nN,m.n||0);for(const m of L){await borrarEquipo(m,nN);hechos++}}else{for(const m of L){if(await put('maquinas',m.code,{...m,baja:true,bajaEn:Date.now()}))hechos++}}}
+    catch(x){b.disabled=false;if(er)er.textContent='No se pudo terminar: '+((x&&x.message)||'intenta de nuevo');render();break}
+    const q=$('#selq');if(q)q.remove();S.sel=null;render();toast(bj?`${hechos} ${hechos===1?'equipo eliminado':'equipos eliminados'}`:`${hechos} ${hechos===1?'equipo dado de baja':'equipos dados de baja'}`);break}
   case 'baja':sBaja(c);break;
   case 'pol':sPol();break;
   case 'rev':sRev(pid);break;
