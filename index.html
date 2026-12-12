@@ -195,7 +195,7 @@ dl{margin:0;display:grid;gap:2px;font-size:14px}dl div{display:flex;justify-cont
 <aside class="side" id="side"></aside>
 <main id="main"><p class="load">Cargando equipos…</p></main>
 </div>
-<button class="fabdel" id="fabdel" data-a="selmode" aria-label="Seleccionar equipos para dar de baja o eliminar" title="Dar de baja / eliminar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="fab" id="fab" data-a="nueva" aria-label="Nuevo equipo">+</button>
+<button class="fabdel" id="fabdel" data-a="selmode" aria-label="Seleccionar equipos para dar de baja o eliminar" title="Dar de baja / eliminar"><span class="fdb" id="fdb" hidden></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="fdhint" id="fdhint" hidden>Marca los equipos</span><button class="fab" id="fab" data-a="nueva" aria-label="Nuevo equipo">+</button>
 
 <style>
 .back{color:var(--mute);text-decoration:none;font-size:15px;width:100%;min-height:32px;display:inline-block}
@@ -315,6 +315,10 @@ button.li{font:inherit;width:100%;text-align:left;justify-content:flex-start;whi
 .selbar{position:sticky;top:76px;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:light-dark(#fff,#0b1424);border:2px solid var(--badd)}
 .selbar span{flex:1;min-width:200px}.selbar small{display:block;color:var(--mute);font-size:13px}.selbar [aria-disabled=true]{opacity:.5}
 .sellist{list-style:none;margin:6px 0 8px;padding:8px 12px;border-radius:10px;background:light-dark(#f2f4f8,rgba(255,255,255,.06));text-align:left;max-height:180px;overflow:auto;font-size:14px}.sellist li{padding:2px 0}
+.fdb{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#0a2a52;color:#f5b800;font:600 12px/18px ui-monospace,Menlo,Consolas,monospace;border:2px solid light-dark(#fff,#0a1424);display:grid;place-items:center}.fdb[hidden]{display:none}
+.fdhint{position:fixed;right:calc(max(3vw,18px) + 66px);bottom:calc(max(24px,env(safe-area-inset-bottom)) + 84px);z-index:6;background:#0a2a52;color:#fff;font-size:13px;padding:6px 10px;border-radius:6px;border-left:3px solid #f5b800;animation:fdh .25s ease-out}.fdhint[hidden]{display:none}
+@keyframes fdh{from{opacity:0;transform:translateX(8px)}}
+.fab.fabx{background:light-dark(#fff,#1b2a42);color:var(--ink);border:2px solid var(--line);font-size:30px}
 .tstbtn{min-height:34px;padding:6px 12px;font-size:13px;border-style:dashed!important;border-color:#f5b800!important}
 .dlg{position:relative;animation:dlS .35s .78s}.dlg img{height:46px;width:auto;display:block}
 .dl1{position:absolute;left:0;top:0;clip-path:inset(0 52% 0 0);animation:dlL .8s cubic-bezier(.3,1.3,.5,1) both}.dl2{clip-path:inset(0 0 0 48%);animation:dlR .8s cubic-bezier(.3,1.3,.5,1) both}
@@ -442,7 +446,7 @@ function render(){
   const[r,arg]=ruta();
   document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.r===(r==='equipo'?'panel':r));a.hidden=cliVista()?!['devolver','entrar'].includes(a.dataset.r):['devolver','flujo'].includes(a.dataset.r);if(a.dataset.r==='entrar')a.textContent=rol==='encargado'?'Cuenta':'Encargado'});
   $('#app').classList.toggle('solo',r!=='panel');$('#app').classList.toggle('ancho',r==='registro');
-  $('#fab').hidden=r!=='panel';{const fd=$('#fabdel');if(fd){fd.hidden=r!=='panel';fd.classList.toggle('on',!!S.sel)}}if(r!=='panel')S.sel=null;
+  $('#fab').hidden=r!=='panel';if(r!=='panel')S.sel=null;{const fd=$('#fabdel'),fb=$('#fdb'),fh=$('#fdhint'),fa=$('#fab'),n=S.sel?S.sel.size:0,bj=S.filtro==='baja';if(fd){fd.hidden=r!=='panel';fd.classList.toggle('on',!!S.sel);fd.setAttribute('aria-label',S.sel?(n?`${bj?'Eliminar':'Dar de baja'} ${n} ${n===1?'equipo':'equipos'}`:'Salir de la selección'):'Seleccionar equipos para dar de baja o eliminar')}if(fb){fb.hidden=!n;fb.textContent=n}if(fh){fh.hidden=!(S.sel&&!n&&r==='panel');fh.textContent=bj?'Marca los equipos a eliminar':'Marca los equipos'}if(fa&&r==='panel'){fa.textContent=S.sel?'×':'+';fa.dataset.a=S.sel?'selcan':'nueva';fa.classList.toggle('fabx',!!S.sel);fa.setAttribute('aria-label',S.sel?'Salir de la selección':'Nuevo equipo')}}
   if(r==='panel'&&rol!==null)rSide();
   const ae=document.activeElement;
   if(ae&&$('#main').contains(ae)&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'))return;
@@ -465,7 +469,6 @@ function rPanel(){
   if(all.some(m=>m.ejemplo&&!m.baja))h+='<p class="note">Las máquinas marcadas "ejemplo" son datos de prueba: puedes darlas de baja cuando quieras.</p>';
   if(!all.length)return h+`<div class="empty"><svg class="eg"><use href="#maq"/></svg><h2>Registra tu primer equipo</h2><p>Cada equipo tiene su propia ficha, con su código, los de sus 6 cables, sus fotos y sus datos.</p><button class="pri" data-a="nueva">Nuevo equipo</button></div>`;
   if(!ms.length)return h+'<p class="empty1">No hay máquinas con este filtro.</p>';
-  if(S.sel){const bj=S.filtro==='baja',n=S.sel.size;h+=`<div class="selbar" role="region" aria-label="Selección"><span><b>${n}</b> ${n===1?'equipo seleccionado':'equipos seleccionados'}<small>${bj?'Toca los equipos que quieres eliminar para siempre.':'Toca los equipos que quieres dar de baja. Los que están en uso no se pueden marcar.'}</small></span><button data-a="selcan">Cancelar</button><button class="dan" data-a="selgo" ${n?'':'aria-disabled="true"'}>${bj?'Eliminar':'Dar de baja'}${n?` (${n})`:''}</button></div>`}
   return h+'<div class="grid">'+ms.map(card).join('')+'</div>';
 }
 function plugs(m,e){const p=e.p;return (m.cables||[]).map(c=>{let s='ok';
@@ -1076,7 +1079,7 @@ document.addEventListener('click',async e=>{
     if(sb&&!S.local){try{let r=await sb.from('config').upsert({clave:'ultimo_n',valor:{n:nN}});if(r.error)throw r.error;r=await sb.from('prestamos').delete().eq('maquina',m.code);if(r.error)throw r.error;r=await sb.from('maquinas').delete().eq('code',m.code);if(r.error)throw r.error}catch(x){b.disabled=false;if(er)er.textContent='No se pudo eliminar: '+((x&&x.message)||'intenta de nuevo');break}}
     S.ultN=nN;delete S.maq[m.code];for(const k of Object.keys(S.pre))if(S.pre[k].maquina===m.code)delete S.pre[k];const q=$('#elq');if(q)q.remove();if(location.hash==='#equipo-'+m.code)location.hash='panel';render();toast(`${m.code} ${m.nombre} eliminado`);break}
   case 'testdev':{const m=Object.values(S.maq).filter(x=>!x.baja).sort((a,b)=>(a.n||0)-(b.n||0))[0];const code=m?m.code:'M000';SS={kind:'reg',done:code,test:true,at:Date.now()};location.hash='devolver-'+code;break}
-  case 'selmode':{S.sel=S.sel?null:new Set();render();break}
+  case 'selmode':{if(!S.sel){S.sel=new Set();render();break}if(!S.sel.size){S.sel=null;render();break}b.dataset.a='selgo';b.click();b.dataset.a='selmode';break}
   case 'selcan':{S.sel=null;render();break}
   case 'seltog':{if(!S.sel)break;if(e.target.closest('a,button:not([data-a=seltog])'))break;S.sel.has(c)?S.sel.delete(c):S.sel.add(c);render();break}
   case 'selgo':{if(!S.sel||!S.sel.size){toast('Marca al menos un equipo');break}const bj=S.filtro==='baja',L=[...S.sel].map(k=>S.maq[k]).filter(Boolean);let q=$('#selq');if(q)q.remove();q=document.createElement('div');q.className='qov';q.id='selq';q.dataset.a='selno';q.innerHTML=`<div class="qbox" role="alertdialog" aria-modal="true" aria-labelledby="selt"><svg class="qic elic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><p id="selt">${bj?'¿Estás seguro de que quieres eliminar estos equipos?':'¿Estás seguro de que quieres dar de baja estos equipos?'}</p><ul class="sellist">${L.map(m=>`<li><span class="mono">${esc(m.code)}</span> · ${esc(m.nombre)}</li>`).join('')}</ul><small>${bj?'Se borran para siempre, junto con su historial de préstamos. Sus códigos no se vuelven a usar.':'Pasarán a "Dadas de baja". Su historial se mantiene.'}</small><p class="err" id="selerr" role="alert"></p><div class="shf" style="margin-top:14px"><button data-a="selno">Cancelar</button><button class="dan" data-a="selok">Aceptar</button></div></div>`;document.body.appendChild(q);q.querySelector('[data-a=selno]').focus();break}
