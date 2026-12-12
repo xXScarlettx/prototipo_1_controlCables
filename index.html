@@ -823,11 +823,11 @@ function sCorreoCod(id){
   <p>Entrega: ${fFA(p.entrega)} · Devolución: <b>${fFA(p.devolucion)}</b></p><p>Para devolverlo, escanea el QR de cualquier cable o abre el link e ingresa el código.</p></div>
   <p class="err" id="merr2"></p><div class="shf"><button data-a="cerrar">Volver</button><button class="pri" data-a="mconf">Confirmar envío</button></div>`,'Revisar correo');
 }
-async function sCorreoFicha(id){
+async function sCorreoFicha(id,canc){
   const p=S.pre[id];if(!p)return;const lista=DEST().filter(x=>x.f!==false).map(x=>x.m),cli=MAIL.test(p.correo||'')?p.correo:'';
   const m=S.maq[p.maquina]||{},nom=m.nombre||p.maquina,fe=String(p.entrega||'').slice(0,10);
-  CORREO={tipo:'ficha',id,blob:null,extra:[],fijo:true};
-  abrir(`<div class="shh"><h2>Enviar la ficha del préstamo</h2></div><p class="sub">${esc(p.maquina)} · ${esc(p.cliente)} · revisa los correos y el PDF, y luego confirma el envío.</p>
+  CORREO={tipo:'ficha',id,blob:null,extra:[],fijo:!canc};
+  abrir(`<div class="shh"><h2>Enviar la ficha del préstamo</h2>${canc?X:''}</div><p class="sub">${esc(p.maquina)} · ${esc(p.cliente)} · revisa los correos y el PDF, y luego confirma el envío.</p>
   <div class="mprev mfic">
    <p class="mlab">Para</p>
    <div class="mgrp"><p class="mgt">Correos de encargados <span class="hint">(registrados con "Ficha PDF" marcado)</span></p>${lista.length?`<ul class="mlist">${lista.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="hint">Ninguno marcado en Registro.</p>'}</div>
@@ -836,7 +836,7 @@ async function sCorreoFicha(id){
    <dl class="mdl"><div><dt>Asunto</dt><dd>Ficha del préstamo del equipo ${esc(nom)}</dd></div><div><dt>Equipo</dt><dd>${esc(nom)} <span class="mono hint">${esc(p.maquina)}</span></dd></div><div><dt>Adjunto</dt><dd class="mono">ficha-${esc(p.maquina)}-${esc(fe)}.pdf</dd></div></dl>
   </div>
   <div id="mpdf" class="mpdf"><p class="hint" style="padding:18px;text-align:center">Armando el PDF…</p></div>
-  <p class="err" id="merr2"></p><div class="shf"><button class="pri" data-a="mfask" disabled id="mbtn">Confirmar envío</button></div>
+  <p class="err" id="merr2"></p><div class="shf">${canc?'<button data-a="cerrar">Cancelar</button>':''}<button class="pri" data-a="mfask" disabled id="mbtn">Confirmar envío</button></div>
   <div class="qov" id="mfq" hidden data-a="mfno"><div class="qbox" role="alertdialog" aria-modal="true" aria-labelledby="mfqt"><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 7l8.5 6 8.5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="19" cy="17.5" r="4.2" fill="var(--ok)"/><path d="M17.2 17.6l1.3 1.3 2.3-2.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
    <p id="mfqt">¿Confirmas enviar la ficha a estos correos?</p><ul class="mlist mfql" id="mfql"></ul>
    <div class="shf" style="margin-top:14px"><button data-a="mfno">Cancelar</button><button class="pri" data-a="mconf">Aceptar</button></div></div></div>`,'Enviar ficha');
@@ -1151,7 +1151,7 @@ document.addEventListener('click',async e=>{
   case 'calidad':{const q=$('#qbox');if(q){q.hidden=false;const ok=q.querySelector('[data-a=confirmar]');if(ok)ok.focus()}break}
   case 'calno':{if(b.id==='qbox'&&e.target!==b)break;const q=$('#qbox');if(q)q.hidden=true;break}
   case 'mcod':sCorreoCod(pid);break;
-  case 'mficha':cerrar();sCorreoFicha(pid);break;
+  case 'mficha':cerrar();sCorreoFicha(pid,true);break;
   case 'mconf':{if(!CORREO)break;const ce=$('#merr2'),lbl=b.textContent;b.disabled=true;b.textContent='Enviando…';if(ce)ce.textContent='';let r;
     if(CORREO.tipo==='codigo')r=await invocar('codigo',{prestamo:CORREO.id});
     else{if(!CORREO.blob){b.disabled=false;b.textContent=lbl;break}const p=S.pre[CORREO.id];r=await invocar('ficha',{prestamo:CORREO.id,pdf:await aB64(CORREO.blob),incluirCliente:!!($('#mcli')&&$('#mcli').checked),extra:CORREO.extra,nota:(p&&p.nota)||''})}
