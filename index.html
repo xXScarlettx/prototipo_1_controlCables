@@ -291,7 +291,17 @@ button.li{font:inherit;width:100%;text-align:left;justify-content:flex-start;whi
 .man{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.man input{flex:1 1 140px;padding:8px 10px}.man button{min-height:40px}
 .err{color:var(--bad);font-size:14px;margin:8px 0;min-height:1px}
 .big{width:100%;min-height:52px;font-size:16px;margin-top:6px}
-.dlogo{background:#0a2a52;border-radius:14px;padding:14px 22px;border-bottom:3px solid #f5b800;margin-bottom:6px}.dlogo img{height:46px;width:auto;display:block}.dlogo:empty{display:none}.dchk{width:40px;height:40px}.done .dmsg{color:var(--ink)!important;font-size:16px;line-height:1.5}.ddat{display:grid;grid-template-columns:auto auto;gap:4px 16px;margin:6px 0 4px;padding:12px 18px;border:1px solid var(--line);border-radius:12px;text-align:left}.ddat div{display:contents}.ddat dt{color:var(--mute);font-size:14px}.ddat dd{margin:0;font-weight:600}
+.dlogo{position:relative;overflow:hidden}.tstbtn{min-height:34px;padding:6px 12px;font-size:13px;border-style:dashed!important;border-color:#f5b800!important}
+.dlg{position:relative;animation:dlS .35s .78s}.dlg img{height:46px;width:auto;display:block}
+.dl1{position:absolute;left:0;top:0;clip-path:inset(0 52% 0 0);animation:dlL .8s cubic-bezier(.3,1.3,.5,1) both}.dl2{clip-path:inset(0 0 0 48%);animation:dlR .8s cubic-bezier(.3,1.3,.5,1) both}
+.dlf{position:absolute;left:48%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#fff;opacity:0;box-shadow:0 0 24px 10px #f5b800;animation:dlF .5s .75s}
+.dlb{position:absolute;top:-30px;bottom:-30px;left:-120px;width:44px;background:#f5b800;transform:skewX(-20deg);animation:dlB .9s cubic-bezier(.6,0,.2,1) 1.2s forwards}
+@keyframes dlL{from{transform:translateX(-160px);opacity:0}to{transform:none;opacity:1}}@keyframes dlR{from{transform:translateX(160px);opacity:0}to{transform:none;opacity:1}}
+@keyframes dlS{20%{transform:translate(-3px,1px)}40%{transform:translate(3px,-1px)}60%{transform:translate(-2px,1px)}80%{transform:translate(1px,0)}}
+@keyframes dlF{0%{opacity:1;transform:scale(.4)}40%{opacity:1;transform:scale(2.4)}100%{opacity:0;transform:scale(3.6)}}
+@keyframes dlB{85%{opacity:1}to{left:calc(100% + 80px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.dlg,.dl1,.dl2,.dlf,.dlb{animation:none}.dlb,.dlf{display:none}}
+.dlogo{background:#0a2a52;border-radius:14px;padding:14px 22px;border-bottom:3px solid #f5b800;margin-bottom:6px}.dlogo:empty{display:none}.dchk{width:40px;height:40px}.done .dmsg{color:var(--ink)!important;font-size:16px;line-height:1.5}.ddat{display:grid;grid-template-columns:auto auto;gap:4px 16px;margin:6px 0 4px;padding:12px 18px;border:1px solid var(--line);border-radius:12px;text-align:left}.ddat div{display:contents}.ddat dt{color:var(--mute);font-size:14px}.ddat dd{margin:0;font-weight:600}
 html.vidrio .done{background:light-dark(#ffffff,#0b1424)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .done{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 20px;display:grid;justify-items:center;text-align:center;gap:10px}.done p{margin:0;max-width:46ch;color:var(--mute)}.dot.big{width:28px;height:28px}
 .list{display:flex;flex-direction:column;gap:8px}.li{display:flex;align-items:center;gap:12px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none}.li small{display:block;color:var(--mute);font-size:13px}.go{margin-left:auto;font-size:22px;color:var(--mute)}
@@ -427,7 +437,7 @@ function rSide(){
 function rPanel(){
   const all=Object.values(S.maq).sort((a,b)=>(a.n||0)-(b.n||0));
   const ms=all.filter(m=>pasa(m,S.filtro)),c=k=>all.filter(m=>pasa(m,k)).length;
-  let h=`<div class="head"><h1>Equipos</h1><p class="sum"><span><i class="d ok"></i>${pl(c('libre'),'disponible','disponibles')}</span><span><i class="d use"></i>${c('uso')} en uso</span><span><i class="d bad"></i>${c('prob')} con problema</span></p></div>`;
+  let h=`<div class="head"><h1>Equipos</h1><p class="sum"><span><i class="d ok"></i>${pl(c('libre'),'disponible','disponibles')}</span><span><i class="d use"></i>${c('uso')} en uso</span><span><i class="d bad"></i>${c('prob')} con problema</span></p><button class="tstbtn" data-a="testdev" title="Solo para probar: abre la pantalla Devolución enviada">Probar "Devolución enviada"</button></div>`;
   if(all.some(m=>m.ejemplo&&!m.baja))h+='<p class="note">Las máquinas marcadas "ejemplo" son datos de prueba: puedes darlas de baja cuando quieras.</p>';
   if(!all.length)return h+`<div class="empty"><svg class="eg"><use href="#maq"/></svg><h2>Registra tu primer equipo</h2><p>Cada equipo tiene su propia ficha, con su código, los de sus 6 cables, sus fotos y sus datos.</p><button class="pri" data-a="nueva">Nuevo equipo</button></div>`;
   if(!ms.length)return h+'<p class="empty1">No hay máquinas con este filtro.</p>';
@@ -569,8 +579,8 @@ function rDevolver(arg){
   const head=t=>`<div class="head">${cli?'':code?`<a class="back" href="#ficha-${esc(code)}">← Ver ficha completa</a>`:'<a class="back" href="#panel">← Panel</a>'}<h1>${t}</h1></div>`;
   if(code){
     const m=S.maq[code],p=m&&activo(code);
-    if(!m||!p||p.estado!=='en_uso'){
-      if(SS&&SS.done===code)return head('Devolución enviada')+`<div class="done"><div class="dlogo">${(document.querySelector('.blogo')||{}).src?`<img src="${document.querySelector('.blogo').src}" alt="Renta Electric Chile">`:''}</div><svg class="dchk" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--ok)"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="dmsg">Las fotos quedaron guardadas. El encargado las comparará con las de registro y le dará la salida y la confirmación de la ficha.</p><dl class="ddat"><div><dt>Equipo</dt><dd>${esc(m?m.nombre:'—')}</dd></div><div><dt>Identificador</dt><dd class="mono">${esc(code)}</dd></div></dl>${cli?'':'<a class="btn" href="#devolver">Volver a la lista</a>'}</div>`;
+    if((SS&&SS.test&&SS.done===code)||!m||!p||p.estado!=='en_uso'){
+      if(SS&&SS.done===code)return head('Devolución enviada')+`<div class="done"><div class="dlogo">${(document.querySelector('.blogo')||{}).src?`<div class="dlg"><img class="dl1" src="${document.querySelector('.blogo').src}" alt=""><img class="dl2" src="${document.querySelector('.blogo').src}" alt="Renta Electric Chile"><i class="dlf"></i></div><i class="dlb"></i>`:''}</div><svg class="dchk" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--ok)"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="dmsg">Las fotos quedaron guardadas. El encargado las comparará con las de registro y le dará la salida y la confirmación de la ficha.</p><dl class="ddat"><div><dt>Equipo</dt><dd>${esc(m?m.nombre:'—')}</dd></div><div><dt>Identificador</dt><dd class="mono">${esc(code)}</dd></div></dl>${cli?'':'<a class="btn" href="#devolver">Volver a la lista</a>'}</div>`;
       return head('Devolver equipo')+'<p class="empty1">Esta máquina no tiene un préstamo abierto.</p>';
     }
     const cabs=cablesReg(m),reg=p.regreso||{};
@@ -983,7 +993,7 @@ $('#cam').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0
 document.addEventListener('input',e=>{const t=e.target;if(S.dr&&(t.dataset.fd!==undefined||t.dataset.fc!==undefined)){if(t.dataset.fd!==undefined)S.dr.v[t.dataset.fd]=t.value;else (S.dr.c[t.dataset.fc]=S.dr.c[t.dataset.fc]||{})[t.dataset.k]=t.value;S.dr.dirty=true;const sb=$('#savebar');if(sb)sb.hidden=false;const fe=$('#ferr');if(fe)fe.textContent=''}if(t.id==='nnom')$('#nerr').textContent='';if(t.dataset.man!==undefined&&SS)SS.items[+t.dataset.man].manVal=t.value;if(t.id==='fcli'||t.type==='date'){const ce=$('#cerr');if(ce)ce.textContent=''}});
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'&&!(CORREO&&CORREO.fijo&&$('#mfq')))cerrar()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mxin'){e.preventDefault();const b=document.querySelector('[data-a=mxadd]');if(b)b.click();return}if(e.key==='Enter'&&e.target.id==='pclave'){e.preventDefault();const b=document.querySelector('[data-a=pver]');if(b)b.click();return}if(e.key==='Escape'){const nq=$('#nomq');if(nq&&!nq.hidden){nq.hidden=true;return}const q=$('#qbox');if(q&&!q.hidden){q.hidden=true;return}if(S.perfBq!=null){S.perfBq=null;render();return}}if(e.key==='Escape'){const f=$('#mfq');if(f&&!f.hidden){f.hidden=true;return}if(CORREO&&CORREO.fijo&&f)return}if(e.key==='Escape'&&!$('#ov').hidden)cerrar();if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr[data-a]'))e.target.click();if(e.key==='Enter'&&e.target.id==='pcod'){const x=$('[data-a=pentrar]');if(x)x.click()}if(e.key==='Enter'&&e.target.id==='lpass'){const x=$('[data-a=login]');if(x)x.click()}});
-window.addEventListener('hashchange',()=>{window.scrollTo(0,0);if(location.hash!=='#perfiles'){S.perf=null;S.perfClave=null;S.perfBq=null}if(sb&&rol==='encargado'&&!cliVista()&&(portal||!S.cargado)){portal=null;S.ready=false;render();cargarTodo();return}if(portal&&cliVista()&&maqDeHash()&&maqDeHash()!==portal.maquina)portal=null;render();intentarPortal()});
+window.addEventListener('hashchange',()=>{window.scrollTo(0,0);if(SS&&SS.test&&location.hash!=='#devolver-'+SS.done)SS=null;if(location.hash!=='#perfiles'){S.perf=null;S.perfClave=null;S.perfBq=null}if(sb&&rol==='encargado'&&!cliVista()&&(portal||!S.cargado)){portal=null;S.ready=false;render();cargarTodo();return}if(portal&&cliVista()&&maqDeHash()&&maqDeHash()!==portal.maquina)portal=null;render();intentarPortal()});
 
 (()=>{let drag=null;
   const fijar=(el,w)=>{w=Math.max(260,Math.min(560,Math.round(w)));el.style.setProperty('--cw',w+'px');return w};
@@ -1035,6 +1045,7 @@ document.addEventListener('click',async e=>{
   case 'elimsi':{const m=S.maq[c];if(!m)break;b.disabled=true;const er=$('#elerr');const nN=Math.max(S.ultN||0,m.n||0);
     if(sb&&!S.local){try{let r=await sb.from('config').upsert({clave:'ultimo_n',valor:{n:nN}});if(r.error)throw r.error;r=await sb.from('prestamos').delete().eq('maquina',m.code);if(r.error)throw r.error;r=await sb.from('maquinas').delete().eq('code',m.code);if(r.error)throw r.error}catch(x){b.disabled=false;if(er)er.textContent='No se pudo eliminar: '+((x&&x.message)||'intenta de nuevo');break}}
     S.ultN=nN;delete S.maq[m.code];for(const k of Object.keys(S.pre))if(S.pre[k].maquina===m.code)delete S.pre[k];const q=$('#elq');if(q)q.remove();if(location.hash==='#equipo-'+m.code)location.hash='panel';render();toast(`${m.code} ${m.nombre} eliminado`);break}
+  case 'testdev':{const m=Object.values(S.maq).filter(x=>!x.baja).sort((a,b)=>(a.n||0)-(b.n||0))[0];const code=m?m.code:'M000';SS={kind:'reg',done:code,test:true};location.hash='devolver-'+code;break}
   case 'baja':sBaja(c);break;
   case 'pol':sPol();break;
   case 'rev':sRev(pid);break;
