@@ -319,6 +319,8 @@ button.li{font:inherit;width:100%;text-align:left;justify-content:flex-start;whi
 .fdhint{position:fixed;right:calc(max(3vw,18px) + 66px);bottom:calc(max(24px,env(safe-area-inset-bottom)) + 84px);z-index:6;background:#0a2a52;color:#fff;font-size:13px;padding:6px 10px;border-radius:6px;border-left:3px solid #f5b800;animation:fdh .25s ease-out}.fdhint[hidden]{display:none}
 @keyframes fdh{from{opacity:0;transform:translateX(8px)}}
 .fab.fabx{background:light-dark(#fff,#1b2a42);color:var(--ink);border:2px solid var(--line);font-size:30px}
+.phead{background:light-dark(#ffffff,#0b1424)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:1px solid var(--line);border-left:4px solid #f5b800;border-radius:12px;padding:12px 16px!important;margin-bottom:16px!important}
+.phead h1,.phead a{color:var(--ink)!important;text-shadow:none!important}.phead .back{color:var(--mute)!important}.phead .sum span{color:var(--ink)!important}
 .tstbtn{min-height:34px;padding:6px 12px;font-size:13px;border-style:dashed!important;border-color:#f5b800!important}
 .dlg{position:relative;animation:dlS .35s .78s}.dlg img{height:46px;width:auto;display:block}
 .dl1{position:absolute;left:0;top:0;clip-path:inset(0 52% 0 0);animation:dlL .8s cubic-bezier(.3,1.3,.5,1) both}.dl2{clip-path:inset(0 0 0 48%);animation:dlR .8s cubic-bezier(.3,1.3,.5,1) both}
@@ -465,7 +467,7 @@ function rSide(){
 function rPanel(){
   const all=Object.values(S.maq).sort((a,b)=>(a.n||0)-(b.n||0));
   const ms=all.filter(m=>pasa(m,S.filtro)),c=k=>all.filter(m=>pasa(m,k)).length;
-  let h=`<div class="head"><h1>Equipos</h1><p class="sum"><span><i class="d ok"></i>${pl(c('libre'),'disponible','disponibles')}</span><span><i class="d use"></i>${c('uso')} en uso</span><span><i class="d bad"></i>${c('prob')} con problema</span></p><button class="tstbtn" data-a="testdev" title="Solo para probar: abre la pantalla Devolución enviada">Probar "Devolución enviada"</button></div>`;
+  let h=`<div class="head phead"><h1>Equipos</h1><p class="sum"><span><i class="d ok"></i>${pl(c('libre'),'disponible','disponibles')}</span><span><i class="d use"></i>${c('uso')} en uso</span><span><i class="d bad"></i>${c('prob')} con problema</span></p><button class="tstbtn" data-a="testdev" title="Solo para probar: abre la pantalla Devolución enviada">Probar "Devolución enviada"</button></div>`;
   if(all.some(m=>m.ejemplo&&!m.baja))h+='<p class="note">Las máquinas marcadas "ejemplo" son datos de prueba: puedes darlas de baja cuando quieras.</p>';
   if(!all.length)return h+`<div class="empty"><svg class="eg"><use href="#maq"/></svg><h2>Registra tu primer equipo</h2><p>Cada equipo tiene su propia ficha, con su código, los de sus 6 cables, sus fotos y sus datos.</p><button class="pri" data-a="nueva">Nuevo equipo</button></div>`;
   if(!ms.length)return h+'<p class="empty1">No hay máquinas con este filtro.</p>';
@@ -657,7 +659,7 @@ function rFicha(arg){
   else if(p&&p.estado==='incidencia')acc=`<button class="pri" data-a="rev" data-p="${esc(p.id)}">Ver incidencia</button>`;
   else if(p)acc=`<p class="hint" style="margin:0 0 8px;width:100%">En uso: cuando quien lo recibió envíe la devolución con sus fotos, aquí aparecerá <b>Revisar y dar OK</b>.</p>${p.codigo?`<button data-a="vercod" data-p="${esc(p.id)}">Código ${esc(p.codigo)}</button><a class="btn" href="#usuario-${C}">Ver como usuario</a>`:''}`;
   const ps=Object.values(S.pre).filter(x=>x.maquina===m.code).sort((a,b)=>b.creado-a.creado);
-  return `<div class="head">${back}<h1>${esc(m.nombre)}</h1></div>
+  return `<div class="head phead">${back}<h1>${esc(m.nombre)}</h1></div>
   <div class="mcode"><span>Código de la máquina</span><b class="mono">${C}</b><button data-a="copiar" data-l="${C}">Copiar</button><small>El usuario lo escribe en "Devolver" para abrir este equipo.</small></div>
   <section class="mcard eqbox eqtop"><section class="ret"><div class="rpic s-${e.c}">${f?`<img src="${esc(f)}" alt="Foto de ${esc(m.nombre)}">`:'<svg aria-hidden="true"><use href="#maq"/></svg>'}</div>
   <dl class="rdl"><div><dt>Identificador</dt><dd class="mono">${C}</dd></div><div><dt>Estado</dt><dd><span class="tag ${e.c==='off'?'':e.c}">${e.t}</span></dd></div>
@@ -753,7 +755,7 @@ async function pdfPrestamo(id){
 }
 const fFH=t=>{if(!t)return '—';const d=new Date(t);return d.getDate()+' '+MES[d.getMonth()]+' '+d.getFullYear()+' · '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function rPerfiles(){
-  const head=`<div class="head"><a class="back" href="#panel">← Panel</a><h1>Perfiles registrados</h1></div>`;
+  const head=`<div class="head phead"><a class="back" href="#panel">← Panel</a><h1>Perfiles registrados</h1></div>`;
   if(rol!=='encargado')return head+`<section class="stage"><p class="hint">Solo el encargado puede ver este apartado.</p></section>`;
   if(!S.perf)return head+`<section class="stage plock"><svg class="plic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/></svg>
   <p class="stt">Apartado protegido</p><p class="hint">Escribe la contraseña de perfiles para ver los correos registrados y su fecha de ingreso.</p>
@@ -797,7 +799,7 @@ function rCodigo(code){
 }
 function rEntrar(){
   if(!sb)return `<div class="head"><h1>Encargado</h1></div><p class="hint">Falta conectar Supabase.</p>`;
-  if(rol==='encargado')return `<div class="head"><h1>Tu cuenta</h1></div><section class="stage"><p class="stt" style="font-size:20px">${esc(me&&me.name)}</p><p class="hint">Sesión de encargado iniciada.</p><a class="btn pri big" href="#panel">Ir al panel</a><button class="gh" data-a="salir">Cerrar sesión</button></section>`;
+  if(rol==='encargado')return `<div class="head phead"><h1>Tu cuenta</h1></div><section class="stage"><p class="stt" style="font-size:20px">${esc(me&&me.name)}</p><p class="hint">Sesión de encargado iniciada.</p><a class="btn pri big" href="#panel">Ir al panel</a><button class="gh" data-a="salir">Cerrar sesión</button></section>`;
   if(me)return `<div class="head"><h1>Encargado</h1></div><section class="stage"><p class="hint">La cuenta ${esc(me.name)} no es encargada, así que no puede ver el panel.</p><button data-a="salir">Cerrar sesión</button></section>`;
   return `<div class="head"><h1>Entrar como encargado</h1></div><section class="stage" style="text-align:left;justify-items:stretch">
   <label class="f">Correo<input id="lmail" type="email" autocomplete="email"></label>
@@ -873,7 +875,7 @@ const rcol=p=>p.estado==='en_uso'||p.estado==='por_revisar'?'use':(p.estado==='i
 function rRegistro(){if(rol==='encargado'&&!S.mest)setTimeout(()=>comprobarCorreo(false),0);
   const ps=Object.values(S.pre).sort((a,b)=>b.creado-a.creado);
   const L=DEST(),cb=(x,k)=>`<input type="checkbox" data-a="ctog" data-c="${esc(x.m)}" data-k="${k}" ${x[k]!==false?'checked':''} aria-label="${k==='p'?'Préstamos':k==='r'?'Recordatorio 1 día antes':k==='d'?'Devolución':'Ficha PDF'} para ${esc(x.m)}">`;
-  const h=`<div class="head"><h1>Registro</h1><p class="sum">${pl(ps.length,'préstamo','préstamos')} · toca una fila para ver las fotos de salida y devolución</p></div>`;
+  const h=`<div class="head phead"><h1>Registro</h1><p class="sum">${pl(ps.length,'préstamo','préstamos')} · toca una fila para ver las fotos de salida y devolución</p></div>`;
   const corBody=`<div class="mbody"><p class="hint" style="margin:0 0 10px">Estos correos reciben los avisos que marques: préstamo, recordatorio 1 día antes de la devolución, devolución y ficha PDF. Quien recibe el equipo también recibe el aviso de préstamo y el recordatorio, si dejaste su correo. La ficha se envía solo después de que la revises y toques Confirmar envío.</p>
   <div class="msend"><span class="mi">✉</span><div style="min-width:0"><small>Correo que los enviará</small><b>${esc(REMITENTE)}</b></div><button class="mest e-${S.mest?S.mest.e:'chk'}" data-a="mestado" title="Toca para comprobar de nuevo" aria-live="polite"><span class="md"></span>${!S.mest||S.mest.e==='chk'?'Comprobando…':S.mest.e==='on'?'Online':'Offline'}</button></div>${S.mest&&S.mest.e==='off'?`<p class="mestx">No responde: no se podrán enviar los correos.${S.mest.m?' <small>('+esc(S.mest.m)+')</small>':''}</p>`:S.mest&&S.mest.e==='on'?`<p class="mestx ok">Responde bien: los correos se pueden enviar.${S.mest.t?' <small>Comprobado a las '+S.mest.t+'</small>':''}</p>`:''}
   <label class="f" style="margin:0">Registro de correo<div class="mrow" style="margin-top:4px"><input id="cnew" type="email" inputmode="email" placeholder="nombre@empresa.cl" aria-label="Nuevo correo"><button data-a="cadd">Agregar</button></div></label>
