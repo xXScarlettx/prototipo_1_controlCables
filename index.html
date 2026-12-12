@@ -306,6 +306,7 @@ button.li{font:inherit;width:100%;text-align:left;justify-content:flex-start;whi
 .dvbtn{justify-self:start;background:#f5b800!important;color:#0a2a52!important;border-color:#f5b800!important;font-weight:700}
 @media(max-width:700px){.dvc{grid-template-columns:1fr}.dvl{border-right:0;border-bottom:4px solid #f5b800;padding:22px 16px}.dvr{padding:20px 16px}.dvr p{font-size:15px}.dvbtn{justify-self:stretch;text-align:center}}
 @media(prefers-reduced-motion:reduce){.dvs li.now i{animation:none}}
+.gh[data-a=baja]{background:var(--badd)!important;border-color:var(--badd)!important;color:#fff!important;font-weight:600}.gh[data-a=baja]:hover{filter:brightness(1.1)}
 .tstbtn{min-height:34px;padding:6px 12px;font-size:13px;border-style:dashed!important;border-color:#f5b800!important}
 .dlg{position:relative;animation:dlS .35s .78s}.dlg img{height:46px;width:auto;display:block}
 .dl1{position:absolute;left:0;top:0;clip-path:inset(0 52% 0 0);animation:dlL .8s cubic-bezier(.3,1.3,.5,1) both}.dl2{clip-path:inset(0 0 0 48%);animation:dlR .8s cubic-bezier(.3,1.3,.5,1) both}
@@ -612,7 +613,7 @@ function rDevolver(arg){
     return head(cli?'Devolver equipo':'Estado del equipo')+pasos+`<section class="ret"><div class="rpic">${f?`<img src="${esc(f)}" alt="">`:'<svg aria-hidden="true"><use href="#maq"/></svg>'}</div>
     <dl class="rdl"><div><dt>Equipo</dt><dd>${esc(m.nombre)}</dd></div><div><dt>Identificador</dt><dd class="mono">${esc(m.code)}</dd></div><div><dt>Día entregado</dt><dd>${fFA(p.entrega)}</dd></div><div><dt>Devolución</dt><dd>${fFA(p.devolucion)} · ${plazo}</dd></div></dl></section>
     <div class="fotos">${bloqueFotos()}</div>
-    <div class="pol"><b>Políticas de la empresa</b>${(m.datos&&m.datos.politicas)||S.pol?'':' <span class="ejt">texto de ejemplo</span>'}<p>${esc((m.datos&&m.datos.politicas)||S.pol||POL_DEF)}</p></div>
+    <div class="pol"><b>Políticas de la empresa</b>${S.pol?'':' <span class="ejt">texto de ejemplo</span>'}<p>${esc(S.pol||POL_DEF)}</p></div>
     <p class="err" id="cerr"></p><button class="pri big" data-a="enviar">${cli?'Confirmar estado':'Ingresar estado'}</button>`;
   }
   if(cli)return `<div class="head"><h1>Devolver equipo</h1></div><section class="stage"><p class="stt" style="font-size:22px">Código de la máquina</p><p class="hint">Está en la etiqueta de la máquina, debajo de su QR (por ejemplo M001).</p>
@@ -653,11 +654,9 @@ function rFicha(arg){
   <h2 class="h2" style="margin-top:0">Datos del equipo</h2>
   <div class="two">${CAMPOS.map(([k,l,ph])=>`<label class="f">${l}<input data-fd="${k}" value="${esc(D.v[k]||'')}" placeholder="${ph}" autocomplete="off"></label>`).join('')}
   <label class="f" style="grid-column:1/-1">Notas<textarea data-fd="notas" rows="2" placeholder="Viene con maletín y 2 llaves">${esc(D.v.notas||'')}</textarea></label>
-  <label class="f" style="grid-column:1/-1">Políticas de este equipo (opcional; si lo dejas vacío se usan las generales)<textarea data-fd="politicas" rows="2" placeholder="Devolver con el estanque vacío">${esc(D.v.politicas||'')}</textarea></label></div>
-  <h3 class="h3" style="margin:6px 0 8px">Nombre y descripción de cada cable</h3><div class="cabs">${(m.cables||[]).map((c,k)=>{const x=D.c[c.code]||{};return `<div class="cabr"><span class="num">${k+1}</span><input data-fc="${esc(c.code)}" data-k="nombre" value="${esc(x.nombre??c.nombre)}" aria-label="Nombre del cable ${k+1}"><input data-fc="${esc(c.code)}" data-k="desc" value="${esc(x.desc??c.desc??'')}" placeholder="Largo, conector, color" aria-label="Descripción del cable ${k+1}"></div>`}).join('')}</div>
+</div>
   <p class="err" id="ferr"></p>
-  <h2 class="h2">QR y NFC</h2><p class="hint">Cada etiqueta QR lleva el link de su cable. Para usar también tarjetas NFC, escribe el mismo link en la tarjeta de cada cable como registro URL, con una app gratuita para grabar NFC (por ejemplo NFC Tools). Al escanear el QR o acercar el celular a la tarjeta se abre esta ficha, o la devolución si quien escanea es el cliente.</p>
-  <div class="links">${its.map(x=>{const l=qrTexto(x.code);return `<div class="lk"><span class="mono">${esc(x.code)}</span><input readonly value="${esc(l)}" aria-label="Link de ${esc(x.code)}"><button data-a="copiar" data-l="${esc(l)}">Copiar</button></div>`}).join('')}</div>
+  <h2 class="h2">Uso de QR</h2><p class="hint">Imprime las etiquetas y pega cada una en su cable y en la máquina.</p>
   <button data-a="etq" data-c="${C}" style="margin-top:6px">Ver e imprimir etiquetas QR</button></section>
   <section class="mcard eqbox"><h2 class="h2" style="margin-top:0">Historial</h2>${ps.length?'<div class="list">'+ps.map(x=>`<button class="li" data-a="rev" data-p="${esc(x.id)}"><span class="d ${rcol(x)}"></span><span><b>${esc(x.cliente)}</b><small>${fFA(x.entrega)} → ${fFA(x.devolucion)}</small></span><span class="tag ${rcol(x)}" style="margin-left:auto">${resultado(x)}</span></button>`).join('')+'</div>':'<p class="hint">Todavía no se ha prestado.</p>'}
   ${!activo(m.code)&&!m.baja?`<button class="gh" data-a="baja" data-c="${C}" style="margin-top:18px">Dar de baja este equipo</button>`:''}</section>
@@ -728,7 +727,7 @@ async function pdfPrestamo(id){
   y=Math.max(y+4,ty+14);y=secTab('NOTAS Y POLÍTICAS',y);
   const par=(l,t)=>{doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...NV);doc.text(l,M,y);const lw=doc.getTextWidth(l+' ');doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(...TX);
     const L=doc.splitTextToSize(t,CW-lw);doc.text(L[0]||'',M+lw,y);const R2=L.slice(1).join(' ');const L2=R2?doc.splitTextToSize(R2,CW):[];if(L2.length)doc.text(L2,M,y+5);y+=5+L2.length*5+6;if(y>BOT){doc.addPage();y=TOP}};
-  par('Notas del equipo:',dt.notas||'Sin notas.');par('Políticas:',dt.politicas||S.pol||POL_DEF);
+  par('Notas del equipo:',dt.notas||'Sin notas.');par('Políticas:',S.pol||POL_DEF);
   // ---- encabezado, pie y frase en cada página
   const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.addImage(PDF_HEAD,'JPEG',0,0,W,48);doc.addImage(PDF_FOOT,'JPEG',0,H-26.7,W,26.7);
     doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(255,255,255);doc.text('Página '+i+' de '+n,W-15,H-11.5,{align:'right'});
@@ -984,7 +983,7 @@ function sRev(id){
   <div class="cmps">${its.map(x=>`<div class="cmp"><div class="cmph"><b>${esc(x.nombre)}</b><span class="mono">${esc(x.code)}</span>${ab?`<label class="chk"><input type="checkbox" data-inc value="${esc(x.code)}">Tiene un problema</label>`:inc.includes(x.code)?'<span class="tag bad" style="margin-left:auto">con problema</span>':''}</div><div class="cmpg">${img(sal[x.code],'Salida')}${img(reg[x.code],'Devolución',x.code===m.code?'No se pide al devolver':'')}</div></div>`).join('')}</div>${pie}`,tit);
 }
 function sPol(){abrir(`<div class="shh"><h2>Políticas de préstamo</h2>${X}</div><p class="sub">El cliente las ve en la pantalla de devolución.</p><label class="f">Texto<textarea id="ptxt" rows="6">${esc(S.pol||POL_DEF)}</textarea></label><div class="shf"><button data-a="cerrar">Cancelar</button><button class="pri" data-a="gpol">Guardar</button></div>`,'Políticas')}
-function sBaja(code){const m=S.maq[code];if(!m)return;abrir(`<div class="shh"><h2>Dar de baja ${esc(code)}</h2>${X}</div><p>${esc(m.nombre)} dejará de aparecer en el panel. Su historial de préstamos se mantiene y su código no se vuelve a usar.</p><div class="shf"><button data-a="cerrar">Cancelar</button><button class="dan" data-a="bajaok" data-c="${esc(code)}">Dar de baja</button></div>`,'Dar de baja')}
+function sBaja(code){const m=S.maq[code];if(!m)return;let q=$('#bjq');if(q)q.remove();q=document.createElement('div');q.className='qov';q.id='bjq';q.dataset.a='bajano';q.innerHTML=`<div class="qbox" role="alertdialog" aria-modal="true" aria-labelledby="bjt"><svg class="qic elic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v12H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 7l2-3h14l2 3M9.5 11h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><p id="bjt">¿Estás seguro de quitar este equipo del Inicio?</p><p class="pbmail"><span class="mono">${esc(m.code)}</span> · ${esc(m.nombre)}</p><small>Pasará a "Dadas de baja". Su historial de préstamos se mantiene y su código no se vuelve a usar.</small><div class="shf" style="margin-top:14px"><button data-a="bajano">Cancelar</button><button class="dan" data-a="bajaok" data-c="${esc(m.code)}">Confirmar</button></div></div>`;document.body.appendChild(q);q.querySelector('[data-a=bajano]').focus()}
 
 async function cargar(f){if(window.createImageBitmap){try{return await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){}}return await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=URL.createObjectURL(f)})}
 function lienzo(src,mx){const w0=src.naturalWidth||src.width,h0=src.naturalHeight||src.height,k=Math.min(1,mx/Math.max(w0,h0)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w0*k));c.height=Math.max(1,Math.round(h0*k));const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,c.width,c.height);return[c,x]}
@@ -1185,7 +1184,8 @@ document.addEventListener('click',async e=>{
     cerrar();await put('prestamos',pid,{...p,estado:'incidencia',incidencia:{items:sel,nota},revisadoPor:(me&&me.id)||null,revisadoEn:Date.now()});toast('Incidencia registrada');if(DEST().some(x=>x.f!==false)||p.correo)sCorreoFicha(pid);break}
   case 'resolver':{const p=S.pre[pid];if(!p)break;cerrar();await put('prestamos',pid,{...p,estado:'cerrado',resultado:'incidencia',resueltaEn:Date.now()});toast(`${p.maquina} vuelve a estar disponible`);if(DEST().some(x=>x.f!==false)||p.correo)sCorreoFicha(pid);break}
   case 'gpol':{const t=$('#ptxt').value.trim();cerrar();await put('config','politicas',{texto:t});toast('Políticas guardadas');break}
-  case 'bajaok':{const m=S.maq[c];if(!m)break;cerrar();await put('maquinas',c,{...m,baja:true,bajaEn:Date.now()});toast(`${c} dada de baja`);break}
+  case 'bajano':{const q=$('#bjq');if(b.id==='bjq'&&e.target!==b)break;if(q)q.remove();break}
+  case 'bajaok':{const m=S.maq[c];if(!m)break;{const q=$('#bjq');if(q)q.remove()}cerrar();await put('maquinas',c,{...m,baja:true,bajaEn:Date.now()});toast(`${c} dada de baja`);break}
   }
 });
 
